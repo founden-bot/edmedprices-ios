@@ -1,0 +1,18 @@
+# The app plus a robot that taps through it (.github/workflows/check.yml): `xcodegen generate --spec project-tests.yml`.
+include: [project.yml]
+name: EDmedPricesCheck
+targets:
+  EDmedPricesUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: EDmedPrices }]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.edmedprices.app.uitests
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  EDmedPricesCheck:
+    build: { targets: { EDmedPrices: all } }
+    test: { targets: [EDmedPricesUITests] }
