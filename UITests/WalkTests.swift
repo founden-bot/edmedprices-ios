@@ -17,18 +17,24 @@ final class WalkTests: XCTestCase {
         add(shot)
     }
 
-    private func priceRow(_ app: XCUIApplication) -> XCUIElement {
-        app.buttons.containing(NSPredicate(format: "label CONTAINS '$' AND label CONTAINS 'FDA-approved'")).firstMatch
+    /// A list row by its words, whether the row carries them itself or in the texts inside it.
+    private func row(_ app: XCUIApplication, _ words: String) -> XCUIElement {
+        let says = NSPredicate(format: words)
+        let own = app.buttons.matching(says).firstMatch
+        return own.waitForExistence(timeout: 5) ? own : app.buttons.containing(says).firstMatch
     }
+
+    private func priceRow(_ app: XCUIApplication) -> XCUIElement { row(app, "label CONTAINS '$' AND label CONTAINS 'FDA-approved'") }
 
     func testCompareFilterAndOpen() {
         let app = open()
         XCTAssertTrue(app.navigationBars["ED med prices"].waitForExistence(timeout: 20))
         app.buttons["Tadalafil"].firstMatch.tap()
         app.buttons["Lowest price"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Prescription included'")).firstMatch.waitForExistence(timeout: 5))
         app.buttons["Filter"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Your search"].waitForExistence(timeout: 10))
-        app.buttons.containing(NSPredicate(format: "label CONTAINS 'Your state'")).firstMatch.tap()
+        row(app, "label CONTAINS 'Your state'").tap()
         let state = app.buttons["Colorado"].firstMatch
         XCTAssertTrue(state.waitForExistence(timeout: 10))
         keep("10-states")
@@ -53,7 +59,7 @@ final class WalkTests: XCTestCase {
     func testCombinations() {
         let app = open(["-medicine", "combination"])
         XCTAssertTrue(app.navigationBars["ED med prices"].waitForExistence(timeout: 20))
-        app.buttons.containing(NSPredicate(format: "label CONTAINS 'sellers' AND label CONTAINS 'from $'")).firstMatch.tap()
+        row(app, "label CONTAINS 'sellers' AND label CONTAINS 'from $'").tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] 'lowest price first'")).firstMatch.waitForExistence(timeout: 10))
         keep("20-one-ingredient-list")
     }
@@ -77,7 +83,7 @@ final class WalkTests: XCTestCase {
         app.navigationBars["Refill reminder"].buttons["Save"].tap()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
         if allow.waitForExistence(timeout: 8) { allow.tap() }
-        XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label CONTAINS 'Refill due'")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(row(app, "label CONTAINS 'Refill due'").waitForExistence(timeout: 10))
         keep("33-reminded")
     }
 }

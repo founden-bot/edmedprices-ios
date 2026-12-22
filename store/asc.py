@@ -8,6 +8,7 @@ Usage: asc.py <step> [args]   (FOUNDEN_BACKEND_URL, FOUNDEN_COMPANY_ID, FOUNDEN_
   screenshots <dir>       uploads the PNGs in <dir> (sorted; the release's store-*.png, captioned) to the 6.9"/6.7" iPhone slot of en-US
   build <build number>    attaches that processed build to version 1.0
   review                  review contact details (REVIEW_FIRST, REVIEW_LAST, REVIEW_PHONE in the environment) + notes
+  locales                 the Spanish listing (es-MX, which the US store searches beside en-US)
   swap <build number>     withdraws a submission still waiting for review and attaches a corrected build (then run submit)
   submit                  submits version 1.0 for review; run again after a timeout, it reports a submission already waiting
 The listing text lives in listing.json beside this file.
@@ -182,6 +183,28 @@ def review():
     print("review details set")
 
 
+def locales():
+    _, info, version = ids()
+    have_info = {l["attributes"]["locale"]: l["id"] for l in call("GET", f"v1/appInfos/{info}/appInfoLocalizations")["data"]}
+    for locale, extra in META.get("locales", {}).items():
+        info_attrs = {"name": extra.get("name", META["name"]), "subtitle": extra.get("subtitle", META["subtitle"]), "privacyPolicyUrl": META["privacyPolicyUrl"]}
+        if locale in have_info:
+            call("PATCH", f"v1/appInfoLocalizations/{have_info[locale]}", {"data": {"type": "appInfoLocalizations", "id": have_info[locale], "attributes": info_attrs}})
+        else:
+            call("POST", "v1/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": {"locale": locale, **info_attrs},
+                 "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info}}}}})
+        # Apple adds the version text of a language itself once its app name exists, so it is read after that.
+        have_ver = {l["attributes"]["locale"]: l["id"] for l in call("GET", f"v1/appStoreVersions/{version}/appStoreVersionLocalizations")["data"]}
+        ver_attrs = {"description": extra.get("description", META["description"]), "keywords": extra["keywords"],
+                     "promotionalText": extra["promotionalText"], "supportUrl": META["supportUrl"], "marketingUrl": META["marketingUrl"]}
+        if locale in have_ver:
+            call("PATCH", f"v1/appStoreVersionLocalizations/{have_ver[locale]}", {"data": {"type": "appStoreVersionLocalizations", "id": have_ver[locale], "attributes": ver_attrs}})
+        else:
+            call("POST", "v1/appStoreVersionLocalizations", {"data": {"type": "appStoreVersionLocalizations", "attributes": {"locale": locale, **ver_attrs},
+                 "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": version}}}}})
+        print("locale", locale)
+
+
 def swap(number):
     app, _, version = ids()
     found = call("GET", f"v1/builds?filter[app]={app}&filter[version]={number}")["data"]
@@ -233,6 +256,8 @@ if __name__ == "__main__":
         build(sys.argv[2])
     elif step == "review":
         review()
+    elif step == "locales":
+        locales()
     elif step == "swap":
         swap(sys.argv[2])
     elif step == "submit":
