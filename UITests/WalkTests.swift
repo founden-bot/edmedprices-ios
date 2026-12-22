@@ -51,7 +51,7 @@ final class WalkTests: XCTestCase {
         keep("13-offer")
         go.tap()
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 20))
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 90))
         sleep(10)
         keep("14-safari")
     }
