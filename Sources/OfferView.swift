@@ -24,7 +24,7 @@ struct OfferView: View {
                 }
                 .padding(.vertical, 4)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(now.headline).font(.title2.weight(.semibold)).monospacedDigit()
+                    Text(now.headlineLine).font(.title2.weight(.semibold)).monospacedDigit()
                     if now.figure != nil, now.figure != now.price { Text(now.price).font(.subheadline) }
                     if now.visitFeeUsd > 0 { Text("Plus a \(usd(now.visitFeeUsd)) online visit").font(.subheadline) }
                     Text("Read on the seller's page \(dayWords(now.readOn))").font(.footnote).foregroundStyle(.secondary)
@@ -74,7 +74,7 @@ struct OfferView: View {
                     ForEach(others) { other in
                         NavigationLink(value: other) {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(other.headline).font(.headline).monospacedDigit()
+                                Text(other.headlineLine).font(.headline).monospacedDigit()
                                 Text(other.product).font(.subheadline)
                                 Text(other.figure == nil || other.figure == other.price ? other.kindWords : other.price).font(.footnote).foregroundStyle(.secondary)
                             }

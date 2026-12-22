@@ -34,19 +34,34 @@ struct CompareView: View {
     }
 
     @ViewBuilder private var sellers: some View {
-        let lines = prices.lines(medicine, choice, order)
+        let lines = order == .recommended ? prices.lines(medicine, choice, order) : []
+        let lowest = order == .lowest ? prices.lowest(medicine, choice) : []
         Section {
             Picker("Order", selection: $order) { ForEach(Order.allCases) { Text($0.rawValue).tag($0) } }
                 .pickerStyle(.segmented)
             ChoiceLine(choice: $choice)
-            if lines.isEmpty { nothing }
-            ForEach(lines) { line in
-                NavigationLink(value: line.offer) { OfferRow(offer: line.offer, more: line.more) }
+            if lines.isEmpty && lowest.isEmpty { nothing }
+        }
+        if !lines.isEmpty {
+            Section { rows(lines) } header: { Text(lines.count == 1 ? "1 seller" : "\(lines.count) sellers") } footer: { footer }
+        }
+        ForEach(lowest, id: \.kind) { part in
+            Section {
+                rows(part.lines)
+            } header: {
+                Text(part.kind.rawValue)
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(part.kind.note)
+                    if part.kind == lowest.last?.kind { footer }
+                }
             }
-        } header: {
-            Text(lines.count == 1 ? "1 seller" : "\(lines.count) sellers")
-        } footer: {
-            footer
+        }
+    }
+
+    private func rows(_ lines: [SellerLine]) -> some View {
+        ForEach(lines) { line in
+            NavigationLink(value: line.offer) { OfferRow(offer: line.offer, more: line.more) }
         }
     }
 
@@ -58,7 +73,7 @@ struct CompareView: View {
             ForEach(groups, id: \.name) { group in
                 NavigationLink { GroupView(name: group.name, lines: group.lines, choice: choice) } label: {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(group.name.prefix(1).uppercased() + group.name.dropFirst()).font(.body)
+                        Text(group.name.sentenceStart).font(.body)
                         Text(groupFacts(group.lines)).font(.footnote).foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 2)
@@ -111,7 +126,7 @@ struct GroupView: View {
                 Text("The same listed ingredients do not mean the same doses. Compounded products are not FDA-approved.")
             }
         }
-        .navigationTitle(name.prefix(1).uppercased() + name.dropFirst())
+        .navigationTitle(name.sentenceStart)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

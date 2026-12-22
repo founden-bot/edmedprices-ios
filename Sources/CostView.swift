@@ -16,16 +16,17 @@ struct CostView: View {
         var id: String { offer.id }
     }
 
-    private var lines: [Line] {
+    private func lines(_ kind: Buying) -> [Line] {
         var seen: Set<String> = []
         return prices.offers(medicine, choice)
+            .filter { $0.prescription == kind.included }
             .compactMap { offer in offer.perDose.map { Line(offer: offer, month: $0 * Double(doses)) } }
             .sorted { $0.month < $1.month }
             .filter { seen.insert($0.offer.seller).inserted }
     }
 
     var body: some View {
-        let lines = lines
+        let parts = Buying.allCases.map { (kind: $0, lines: lines($0)) }.filter { !$0.lines.isEmpty }
         List {
             Section {
                 MedicineChips(medicines: medicines, selected: $medicine)
@@ -39,17 +40,21 @@ struct CostView: View {
             } footer: {
                 Text("How many doses you use is between you and your clinician. This only adds up the price.")
             }
-            Section {
-                if lines.isEmpty { Text("No seller with a price per dose fits this search.").foregroundStyle(.secondary) }
-                ForEach(lines) { line in
-                    NavigationLink(value: line.offer) {
-                        OfferRow(offer: line.offer, figure: money(line.offer, line.month) + " a month", note: note(line))
+            if parts.isEmpty {
+                Section { Text("No seller with a price per dose fits this search.").foregroundStyle(.secondary) }
+            }
+            ForEach(parts, id: \.kind) { part in
+                Section {
+                    ForEach(part.lines) { line in
+                        NavigationLink(value: line.offer) {
+                            OfferRow(offer: line.offer, figure: money(line.offer, line.month) + " a month", note: note(line))
+                        }
                     }
+                } header: {
+                    Text(part.kind.rawValue)
+                } footer: {
+                    Text(part.kind.note + " Lowest first: the price of one dose times the doses you chose. Sellers ship fixed quantities, so an order can be larger.")
                 }
-            } header: {
-                Text("Lowest first")
-            } footer: {
-                Text("The price of one dose times the doses you chose. Sellers ship fixed quantities, so an order can be larger.")
             }
             if let daily = prices.lines("daily-tadalafil", choice, .lowest).first?.offer, let cost = daily.cost, medicine == "tadalafil" {
                 Section("Taken every day instead") {
@@ -73,7 +78,6 @@ struct CostView: View {
     private func note(_ line: Line) -> String {
         var parts = ["\(money(line.offer, line.month * 12)) a year", line.offer.kindWords]
         if line.offer.visitFeeUsd > 0 { parts.append("plus a \(usd(line.offer.visitFeeUsd)) visit") }
-        else { parts.append(line.offer.prescription ? "prescription included" : "needs a prescription") }
         return parts.joined(separator: " · ")
     }
 }

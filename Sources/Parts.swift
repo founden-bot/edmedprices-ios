@@ -42,7 +42,7 @@ struct OfferRow: View {
             SellerMark(slug: offer.seller, name: offer.sellerName)
             VStack(alignment: .leading, spacing: 3) {
                 Text(offer.sellerName).font(.subheadline).foregroundStyle(.secondary)
-                Text(figure ?? offer.headline).font(.headline).monospacedDigit()
+                Text((figure ?? offer.headline).sentenceStart).font(.headline).monospacedDigit()
                 Text(offer.product).font(.subheadline).lineLimit(2)
                 Text(note ?? facts).font(.footnote).foregroundStyle(.secondary)
             }
@@ -151,7 +151,7 @@ struct ChoiceLine: View {
     var body: some View {
         if !choice.isEmpty {
             HStack {
-                Text(choice.words.prefix(1).uppercased() + choice.words.dropFirst()).font(.footnote).foregroundStyle(.secondary)
+                Text(choice.words.sentenceStart).font(.footnote).foregroundStyle(.secondary)
                 Spacer()
                 Button("Clear") { choice = Choice() }.font(.footnote)
             }

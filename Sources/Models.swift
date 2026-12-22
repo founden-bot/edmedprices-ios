@@ -18,7 +18,7 @@ struct Medicine: Codable, Identifiable, Hashable {
     let page: String
 
     /// "Sildenafil", for a chip or a title.
-    var title: String { short.prefix(1).uppercased() + short.dropFirst() }
+    var title: String { short.sentenceStart }
     /// "generic Viagra", the words in the name's brackets.
     var known: String? {
         guard let open = name.firstIndex(of: "("), let close = name.lastIndex(of: ")"), open < close else { return nil }
@@ -53,6 +53,8 @@ struct Offer: Codable, Identifiable, Hashable {
     var isStarting: Bool { price.lowercased().hasPrefix("from") }
     /// The figure sellers are compared by, else the price as the seller states it.
     var headline: String { figure ?? price }
+    /// The same at the start of a line: "About $2.27 a dose".
+    var headlineLine: String { headline.sentenceStart }
 }
 
 /// What the reader is looking for. It stays on the phone.
@@ -116,6 +118,11 @@ enum States {
     ]
     private static let names = Dictionary(uniqueKeysWithValues: all.map { ($0.code, $0.name) })
     static func name(_ code: String) -> String { names[code] ?? code }
+}
+
+extension String {
+    /// With its first letter raised: "from $4 a dose" as "From $4 a dose".
+    var sentenceStart: String { prefix(1).uppercased() + dropFirst() }
 }
 
 func usd(_ value: Double) -> String {

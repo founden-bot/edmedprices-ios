@@ -88,14 +88,21 @@ def price():
             "manualPrices": {"data": [{"type": "appPrices", "id": "${free}"}]}}},
         "included": [{"type": "appPrices", "id": "${free}", "attributes": {"startDate": None},
                       "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]})
-    territories = ["USA"]
+    # Apple wants every territory named, each sold in or not.
+    territories = []
+    url = "v1/territories?limit=200"
+    while url:
+        page = call("GET", url)
+        territories += [t["id"] for t in page["data"]]
+        nxt = page.get("links", {}).get("next")
+        url = nxt.split("api.appstoreconnect.apple.com/", 1)[1] if nxt else None
     call("POST", "v2/appAvailabilities", {
         "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": False}, "relationships": {
             "app": {"data": {"type": "apps", "id": app}},
             "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": f"${{{t}}}"} for t in territories]}}},
-        "included": [{"type": "territoryAvailabilities", "id": f"${{{t}}}", "attributes": {"available": True},
+        "included": [{"type": "territoryAvailabilities", "id": f"${{{t}}}", "attributes": {"available": t == "USA"},
                       "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in territories]})
-    print("free in", territories)
+    print("free, sold in USA only of", len(territories), "territories")
 
 
 def screenshots(folder, display="APP_IPHONE_67"):

@@ -5,6 +5,15 @@ enum Order: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+enum Buying: String, CaseIterable, Identifiable {
+    case visit = "Prescription included", pharmacy = "With your own prescription"
+    var id: String { rawValue }
+    var included: Bool { self == .visit }
+    var note: String {
+        self == .visit ? "Online clinics. The price includes the visit, and a clinician decides whether to prescribe." : "Pharmacies that fill a prescription you already have."
+    }
+}
+
 /// One seller in a list: the offer that stands for it, and how many more it has here.
 struct SellerLine: Identifiable, Hashable {
     let offer: Offer
@@ -34,6 +43,13 @@ final class Prices: ObservableObject {
     /// One line per seller, so one pharmacy's pack sizes never fill the screen. The feed is in the Recommended order already.
     func lines(_ medicine: String, _ choice: Choice, _ order: Order) -> [SellerLine] {
         Prices.perSeller(order == .lowest ? Prices.lowestFirst(offers(medicine, choice)) : offers(medicine, choice))
+    }
+
+    /// Lowest first, as the two things a reader can buy: a price with the online visit and prescription in it, and a pharmacy's price for a
+    /// prescription he already has. One list of both would set a pharmacy's $0.06 against prices that include a clinician.
+    func lowest(_ medicine: String, _ choice: Choice) -> [(kind: Buying, lines: [SellerLine])] {
+        let all = Prices.lowestFirst(offers(medicine, choice))
+        return Buying.allCases.map { kind in (kind, Prices.perSeller(all.filter { $0.prescription == kind.included })) }.filter { !$0.lines.isEmpty }
     }
 
     /// Combination products by their listed ingredients: a price is only ever set against one with the same list.

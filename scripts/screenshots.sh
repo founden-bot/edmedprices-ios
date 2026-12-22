@@ -11,7 +11,7 @@ print(c[-1]["udid"])')
 echo "Simulator $DEVICE"
 xcrun simctl boot "$DEVICE" || true
 xcrun simctl bootstatus "$DEVICE" -b
-xcrun simctl status_bar "$DEVICE" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+xcrun simctl status_bar "$DEVICE" override --time "9:41" --batteryState discharging --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
 xcrun simctl install "$DEVICE" build/sim/Build/Products/Release-iphonesimulator/EDmedPrices.app
 shot() { local out=$1; shift; xcrun simctl launch --terminate-running-process "$DEVICE" com.edmedprices.app "$@"; sleep 12; xcrun simctl io "$DEVICE" screenshot "build/screenshots/$out.png"; }
 shot 00-warmup
