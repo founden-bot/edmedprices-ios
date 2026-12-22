@@ -24,6 +24,8 @@ struct Medicine: Codable, Identifiable, Hashable {
         guard let open = name.firstIndex(of: "("), let close = name.lastIndex(of: ")"), open < close else { return nil }
         return String(name[name.index(after: open)..<close])
     }
+    /// The site's page on the medicine itself: what it is, its side effects and FDA's warnings. None for a mix of several.
+    var guide: String? { isCombination ? nil : "/drugs/" + (isDaily ? "tadalafil" : id) }
     var isCombination: Bool { id == "combination" }
     var isDaily: Bool { unit == "month" }
 }

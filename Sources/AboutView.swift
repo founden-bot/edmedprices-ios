@@ -11,7 +11,9 @@ struct AboutView: View {
             Section("Before you order") {
                 Text("Talk to a doctor or pharmacist before taking any ED medicine. This app compares prices. It does not say which medicine or dose suits you.")
                 Text("FDA's labels say never to take these medicines with nitrates, such as nitroglycerin for chest pain: blood pressure can fall to an unsafe level.")
-                Link("Side effects and warnings, from FDA's labels", destination: Brand.page("/side-effects", from: "about"))
+                ForEach(["sildenafil", "tadalafil", "vardenafil", "avanafil"], id: \.self) { medicine in
+                    Link("\(medicine.sentenceStart): side effects and warnings", destination: Brand.page("/drugs/\(medicine)", from: "about"))
+                }
             }
             Section("Where the prices come from") {
                 Text("Each price is read on the seller's own page and carries the day it was read. A price per dose is the seller's own figure, or its charge divided by the doses it buys.")

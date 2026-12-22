@@ -56,6 +56,9 @@ struct OfferView: View {
                     Text(now.prescription ? "The seller includes an online visit. A licensed clinician decides whether to prescribe." : "A pharmacy price: you need a prescription from your own doctor or an online visit first.")
                 }
                 Text(serves)
+                if let medicine = prices.medicine(now.medicine), let guide = medicine.guide {
+                    Link("Side effects and warnings", destination: Brand.page(guide, from: "offer_guide"))
+                }
             }
             if let perDose = now.perDose {
                 Section {
