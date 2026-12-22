@@ -67,7 +67,7 @@ def listing():
     for loc in call("GET", f"v1/appInfos/{info}/appInfoLocalizations")["data"]:
         if loc["attributes"]["locale"] == "en-US":
             call("PATCH", f"v1/appInfoLocalizations/{loc['id']}", {"data": {"type": "appInfoLocalizations", "id": loc["id"], "attributes": {
-                "subtitle": META["subtitle"], "privacyPolicyUrl": META["privacyPolicyUrl"]}}})
+                "name": META["name"], "subtitle": META["subtitle"], "privacyPolicyUrl": META["privacyPolicyUrl"]}}})
     call("PATCH", f"v1/appStoreVersions/{version}", {"data": {"type": "appStoreVersions", "id": version, "attributes": {
         "copyright": META["copyright"]}}})
     for loc in call("GET", f"v1/appStoreVersions/{version}/appStoreVersionLocalizations")["data"]:
