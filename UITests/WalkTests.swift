@@ -85,5 +85,11 @@ final class WalkTests: XCTestCase {
         if allow.waitForExistence(timeout: 8) { allow.tap() }
         XCTAssertTrue(row(app, "label CONTAINS 'Refill due'").waitForExistence(timeout: 10))
         keep("33-reminded")
+        priceRow(app).swipeLeft()
+        let remove = app.buttons["Remove"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        keep("34-remove")
+        remove.tap()
+        XCTAssertTrue(app.staticTexts["Save a price to follow it"].waitForExistence(timeout: 10))
     }
 }

@@ -24,11 +24,12 @@ struct SavedView: View {
                     NavigationLink(value: prices.offer(item.id) ?? item.offer) {
                         OfferRow(offer: prices.offer(item.id) ?? item.offer, note: change(item))
                     }
+                    .swipeActions(allowsFullSwipe: false) { remove(item) }
                     Button { editing = item } label: {
                         Label(item.refillOn.map { "Refill due \(dayWords($0))" } ?? "Add a refill reminder", systemImage: "bell")
                     }
+                    .swipeActions(allowsFullSwipe: false) { remove(item) }
                 }
-                .swipeActions { Button("Remove", role: .destructive) { saved.remove(item.id) } }
             }
             if !saved.items.isEmpty {
                 Section {} footer: { Text("Swipe left to remove one. Saved prices and dates stay on this iPhone.") }
@@ -39,6 +40,10 @@ struct SavedView: View {
         .navigationDestination(for: Offer.self) { OfferView(offer: $0, choice: Choice.load()) }
         .refreshable { await prices.refresh(force: true) }
         .sheet(item: $editing) { RefillSheet(item: $0) }
+    }
+
+    private func remove(_ item: SavedPrice) -> some View {
+        Button("Remove", role: .destructive) { saved.remove(item.id) }
     }
 
     private func change(_ item: SavedPrice) -> String {
